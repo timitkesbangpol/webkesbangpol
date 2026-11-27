@@ -1,174 +1,536 @@
-@extends('dashboard.layouts.app') {{-- Pastikan nama layout ini benar --}}
+@extends('dashboard.layouts.app')
+
+@section('title', 'Tambah Paslon Pilpres Baru')
 
 @section('content')
-<div class="container-fluid">
-    <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Tambah Paslon Pilpres Baru</h3>
-        </div>
-        <div class="card-body">
-            <form action="{{ route('admin.pemilu.pilpres.store') }}" method="POST" enctype="multipart/form-data">
-                @csrf
+<div class="container-fluid form-page-modern">
+    {{-- Breadcrumb Navigation --}}
+    <nav class="breadcrumb-modern mb-3" aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}"><i class="fas fa-home me-1"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.pemilu-raya.dashboard') }}">Pemilu Raya</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.pemilu.pilpres.index') }}">Pilpres</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Tambah Paslon</li>
+        </ol>
+    </nav>
 
-                {{-- Data Umum Paslon --}}
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label for="no_urut" class="form-label">Nomor Urut</label>
-                        <input type="number" name="no_urut" id="no_urut" class="form-control @error('no_urut') is-invalid @enderror" value="{{ old('no_urut') }}" required>
-                        @error('no_urut')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+    {{-- Modern Page Header --}}
+    <header class="form-header-modern mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <span class="form-header-eyebrow">PEMILIHAN PRESIDEN &amp; WAKIL PRESIDEN</span>
+                <h1 class="form-header-title">Tambah Paslon Pilpres Baru</h1>
+                <p class="form-header-subtitle">Daftarkan pasangan calon presiden dan wakil presiden lengkap dengan nomor urut, koalisi pengusung, biodata, dan visi misi.</p>
+            </div>
+            <div>
+                <a href="{{ route('admin.pemilu.pilpres.index') }}" class="btn-back-modern">
+                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar
+                </a>
+            </div>
+        </div>
+    </header>
+
+    {{-- Validation Error Alerts --}}
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert" style="border-radius: 14px;">
+            <div class="fw-bold mb-1 d-flex align-items-center gap-2">
+                <i class="fas fa-triangle-exclamation fs-5"></i> Terdapat kesalahan pada formulir:
+            </div>
+            <ul class="mb-0 ps-4 small mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.pemilu.pilpres.store') }}" method="POST" enctype="multipart/form-data" id="form-pilpres">
+        @csrf
+
+        {{-- SECTION 1: DATA UMUM PASLON --}}
+        <div class="modern-section-card">
+            <div class="modern-section-header">
+                <div class="section-header-left">
+                    <div class="section-icon-badge red">
+                        <i class="fas fa-id-badge"></i>
                     </div>
-                    <div class="col-md-4">
-                        <label for="tahun_pemilu" class="form-label">Tahun Pemilu</label>
-                        <input type="number" name="tahun_pemilu" id="tahun_pemilu" class="form-control @error('tahun_pemilu') is-invalid @enderror" value="{{ old('tahun_pemilu', date('Y')) }}" required>
-                        @error('tahun_pemilu')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label for="partai_pengusung" class="form-label">Partai Pengusung</label>
-                        <input type="text" name="partai_pengusung" id="partai_pengusung" class="form-control @error('partai_pengusung') is-invalid @enderror" value="{{ old('partai_pengusung') }}" required>
-                        @error('partai_pengusung')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                    <div>
+                        <h2 class="section-title">1. Informasi Umum Pasangan Calon</h2>
+                        <p class="section-subtitle">Nomor urut resmi penetapan KPU, tahun periode pemilu, dan gabungan partai politik pengusung.</p>
                     </div>
                 </div>
+                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill small d-none d-sm-inline-block">
+                    <i class="fas fa-asterisk text-danger me-1"></i> Data Wajib
+                </span>
+            </div>
+            <div class="modern-section-body">
+                <div class="row g-3">
+                    {{-- Nomor Urut --}}
+                    <div class="col-md-4">
+                        <div class="form-group-modern mb-0">
+                            <label for="no_urut" class="form-label-modern">
+                                <span>Nomor Urut Paslon <span class="required-mark">*</span></span>
+                                <span class="optional-hint">Angka 1, 2, dsb.</span>
+                            </label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-hashtag input-icon-prefix"></i>
+                                <input type="number" 
+                                       name="no_urut" 
+                                       id="no_urut" 
+                                       class="form-control-modern @error('no_urut') is-invalid @enderror" 
+                                       value="{{ old('no_urut') }}" 
+                                       placeholder="Contoh: 1" 
+                                       required>
+                            </div>
+                            @error('no_urut')
+                                <div class="text-danger small mt-1"><i class="fas fa-circle-exclamation me-1"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
 
-                <hr>
-                
-                <div class="row">
-                    {{-- ================================== --}}
-                    {{--     AWAL KOLOM KIRI (CAPRES)       --}}
-                    {{-- ================================== --}}
-                    <div class="col-md-6">
-                        <h4>Data Calon Presiden</h4>
-                        <div class="mb-3">
-                            <label for="capres_nama" class="form-label">Nama Lengkap</label>
-                            <input type="text" name="capres_nama" id="capres_nama" class="form-control @error('capres_nama') is-invalid @enderror" value="{{ old('capres_nama') }}" required>
-                            @error('capres_nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    {{-- Tahun Pemilu --}}
+                    <div class="col-md-4">
+                        <div class="form-group-modern mb-0">
+                            <label for="tahun_pemilu" class="form-label-modern">
+                                <span>Tahun Pemilu <span class="required-mark">*</span></span>
+                                <span class="optional-hint">Tahun pelaksanaan</span>
+                            </label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-calendar input-icon-prefix"></i>
+                                <input type="number" 
+                                       name="tahun_pemilu" 
+                                       id="tahun_pemilu" 
+                                       class="form-control-modern @error('tahun_pemilu') is-invalid @enderror" 
+                                       value="{{ old('tahun_pemilu', date('Y')) }}" 
+                                       placeholder="Contoh: 2024" 
+                                       required>
+                            </div>
+                            @error('tahun_pemilu')
+                                <div class="text-danger small mt-1"><i class="fas fa-circle-exclamation me-1"></i>{{ $message }}</div>
+                            @enderror
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_foto" class="form-label">Foto</label>
-                            <input type="file" name="capres_foto" id="capres_foto" class="form-control @error('capres_foto') is-invalid @enderror">
-                            @error('capres_foto') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Partai / Gabungan Partai Pengusung --}}
+                    <div class="col-md-4">
+                        <div class="form-group-modern mb-0">
+                            <label for="partai_pengusung" class="form-label-modern">
+                                <span>Partai / Koalisi Pengusung <span class="required-mark">*</span></span>
+                                <span class="optional-hint">Partai pendukung</span>
+                            </label>
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-flag input-icon-prefix"></i>
+                                <input type="text" 
+                                       name="partai_pengusung" 
+                                       id="partai_pengusung" 
+                                       class="form-control-modern @error('partai_pengusung') is-invalid @enderror" 
+                                       value="{{ old('partai_pengusung') }}" 
+                                       placeholder="Contoh: PDI-P, Golkar, Gerindra, dll." 
+                                       required 
+                                       autocomplete="off">
+                            </div>
+                            @error('partai_pengusung')
+                                <div class="text-danger small mt-1"><i class="fas fa-circle-exclamation me-1"></i>{{ $message }}</div>
+                            @enderror
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_tempat_lahir" class="form-label">Tempat Lahir</label>
-                            <input type="text" name="capres_tempat_lahir" id="capres_tempat_lahir" class="form-control @error('capres_tempat_lahir') is-invalid @enderror" value="{{ old('capres_tempat_lahir') }}" required>
-                            @error('capres_tempat_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- SECTION 2: BIODATA CAPRES & CAWAPRES (SIDE BY SIDE CARDS) --}}
+        <div class="row g-4 mb-4">
+            {{-- KOLOM KIRI: CAPRES --}}
+            <div class="col-lg-6">
+                <div class="candidate-card-modern">
+                    <div class="candidate-card-header">
+                        <span class="candidate-role-badge capres">
+                            <i class="fas fa-crown"></i> Calon Presiden (Capres)
+                        </span>
+                        <span class="text-muted small fw-semibold">Kandidat Utama</span>
+                    </div>
+
+                    {{-- Foto Capres with Live Avatar Preview --}}
+                    <div class="form-group-modern mb-3">
+                        <label class="form-label-modern">
+                            <span>Foto Calon Presiden</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <div class="image-upload-card">
+                            <div class="image-upload-content">
+                                <div class="image-preview-thumbnail avatar" id="capres-preview-box">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="image-upload-details">
+                                    <label for="capres_foto" class="upload-btn-label">
+                                        <i class="fas fa-camera"></i> Pilih Foto Capres
+                                    </label>
+                                    <input type="file" 
+                                           class="d-none @error('capres_foto') is-invalid @enderror" 
+                                           id="capres_foto" 
+                                           name="capres_foto" 
+                                           accept=".jpg,.jpeg,.png,.webp">
+                                    <p class="upload-helper" id="capres-file-text">Format JPG/PNG/WEBP resmi portrait.</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_tanggal_lahir" class="form-label">Tanggal Lahir</label>
-                            <input type="date" name="capres_tanggal_lahir" id="capres_tanggal_lahir" class="form-control @error('capres_tanggal_lahir') is-invalid @enderror" value="{{ old('capres_tanggal_lahir') }}" required>
-                            @error('capres_tanggal_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        @error('capres_foto')
+                            <div class="text-danger small mt-1"><i class="fas fa-circle-exclamation me-1"></i>{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- Nama Capres --}}
+                    <div class="form-group-modern">
+                        <label for="capres_nama" class="form-label-modern">
+                            <span>Nama Lengkap Capres <span class="required-mark">*</span></span>
+                        </label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-user input-icon-prefix"></i>
+                            <input type="text" 
+                                   name="capres_nama" 
+                                   id="capres_nama" 
+                                   class="form-control-modern @error('capres_nama') is-invalid @enderror" 
+                                   value="{{ old('capres_nama') }}" 
+                                   placeholder="Nama lengkap beserta gelar" 
+                                   required 
+                                   autocomplete="off">
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_jenis_kelamin" class="form-label">Jenis Kelamin</label>
-                            <select name="capres_jenis_kelamin" id="capres_jenis_kelamin" class="form-control @error('capres_jenis_kelamin') is-invalid @enderror" required>
+                        @error('capres_nama') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Tempat & Tanggal Lahir --}}
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <div class="form-group-modern mb-0">
+                                <label for="capres_tempat_lahir" class="form-label-modern">
+                                    <span>Tempat Lahir <span class="required-mark">*</span></span>
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-map-marker-alt input-icon-prefix"></i>
+                                    <input type="text" 
+                                           name="capres_tempat_lahir" 
+                                           id="capres_tempat_lahir" 
+                                           class="form-control-modern @error('capres_tempat_lahir') is-invalid @enderror" 
+                                           value="{{ old('capres_tempat_lahir') }}" 
+                                           placeholder="Kota kelahiran" 
+                                           required>
+                                </div>
+                                @error('capres_tempat_lahir') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group-modern mb-0">
+                                <label for="capres_tanggal_lahir" class="form-label-modern">
+                                    <span>Tanggal Lahir <span class="required-mark">*</span></span>
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-calendar-day input-icon-prefix"></i>
+                                    <input type="date" 
+                                           name="capres_tanggal_lahir" 
+                                           id="capres_tanggal_lahir" 
+                                           class="form-control-modern @error('capres_tanggal_lahir') is-invalid @enderror" 
+                                           value="{{ old('capres_tanggal_lahir') }}" 
+                                           required>
+                                </div>
+                                @error('capres_tanggal_lahir') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Jenis Kelamin --}}
+                    <div class="form-group-modern">
+                        <label for="capres_jenis_kelamin" class="form-label-modern">
+                            <span>Jenis Kelamin <span class="required-mark">*</span></span>
+                        </label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-venus-mars input-icon-prefix"></i>
+                            <select name="capres_jenis_kelamin" id="capres_jenis_kelamin" class="form-select-modern @error('capres_jenis_kelamin') is-invalid @enderror" required>
                                 <option value="Laki-laki" {{ old('capres_jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
                                 <option value="Perempuan" {{ old('capres_jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
                             </select>
-                            @error('capres_jenis_kelamin') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_riwayat_pendidikan" class="form-label">Riwayat Pendidikan</label>
-                            <textarea name="capres_riwayat_pendidikan" id="capres_riwayat_pendidikan" class="form-control">{{ old('capres_riwayat_pendidikan') }}</textarea>
+                        @error('capres_jenis_kelamin') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Riwayat Pendidikan --}}
+                    <div class="form-group-modern">
+                        <label for="capres_riwayat_pendidikan" class="form-label-modern">
+                            <span>Riwayat Pendidikan</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <textarea name="capres_riwayat_pendidikan" 
+                                  id="capres_riwayat_pendidikan" 
+                                  class="form-control-modern" 
+                                  rows="3" 
+                                  placeholder="Jenjang pendidikan dan almamater...">{{ old('capres_riwayat_pendidikan') }}</textarea>
+                    </div>
+
+                    {{-- Riwayat Pekerjaan --}}
+                    <div class="form-group-modern mb-0">
+                        <label for="capres_riwayat_pekerjaan" class="form-label-modern">
+                            <span>Riwayat Pekerjaan / Karir</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <textarea name="capres_riwayat_pekerjaan" 
+                                  id="capres_riwayat_pekerjaan" 
+                                  class="form-control-modern" 
+                                  rows="3" 
+                                  placeholder="Jabatan atau rekam jejak karir sebelumnya...">{{ old('capres_riwayat_pekerjaan') }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            {{-- KOLOM KANAN: CAWAPRES --}}
+            <div class="col-lg-6">
+                <div class="candidate-card-modern">
+                    <div class="candidate-card-header">
+                        <span class="candidate-role-badge cawapres">
+                            <i class="fas fa-award"></i> Calon Wakil Presiden (Cawapres)
+                        </span>
+                        <span class="text-muted small fw-semibold">Pendamping</span>
+                    </div>
+
+                    {{-- Foto Cawapres with Live Avatar Preview --}}
+                    <div class="form-group-modern mb-3">
+                        <label class="form-label-modern">
+                            <span>Foto Calon Wakil Presiden</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <div class="image-upload-card">
+                            <div class="image-upload-content">
+                                <div class="image-preview-thumbnail avatar" id="cawapres-preview-box">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="image-upload-details">
+                                    <label for="cawapres_foto" class="upload-btn-label">
+                                        <i class="fas fa-camera"></i> Pilih Foto Cawapres
+                                    </label>
+                                    <input type="file" 
+                                           class="d-none @error('cawapres_foto') is-invalid @enderror" 
+                                           id="cawapres_foto" 
+                                           name="cawapres_foto" 
+                                           accept=".jpg,.jpeg,.png,.webp">
+                                    <p class="upload-helper" id="cawapres-file-text">Format JPG/PNG/WEBP resmi portrait.</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="capres_riwayat_pekerjaan" class="form-label">Riwayat Pekerjaan</label>
-                            <textarea name="capres_riwayat_pekerjaan" id="capres_riwayat_pekerjaan" class="form-control">{{ old('capres_riwayat_pekerjaan') }}</textarea>
+                        @error('cawapres_foto')
+                            <div class="text-danger small mt-1"><i class="fas fa-circle-exclamation me-1"></i>{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- Nama Cawapres --}}
+                    <div class="form-group-modern">
+                        <label for="cawapres_nama" class="form-label-modern">
+                            <span>Nama Lengkap Cawapres</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-user input-icon-prefix"></i>
+                            <input type="text" 
+                                   name="cawapres_nama" 
+                                   id="cawapres_nama" 
+                                   class="form-control-modern @error('cawapres_nama') is-invalid @enderror" 
+                                   value="{{ old('cawapres_nama') }}" 
+                                   placeholder="Nama lengkap beserta gelar" 
+                                   autocomplete="off">
+                        </div>
+                        @error('cawapres_nama') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Tempat & Tanggal Lahir --}}
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <div class="form-group-modern mb-0">
+                                <label for="cawapres_tempat_lahir" class="form-label-modern">
+                                    <span>Tempat Lahir</span>
+                                    <span class="optional-hint">(opsional)</span>
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-map-marker-alt input-icon-prefix"></i>
+                                    <input type="text" 
+                                           name="cawapres_tempat_lahir" 
+                                           id="cawapres_tempat_lahir" 
+                                           class="form-control-modern @error('cawapres_tempat_lahir') is-invalid @enderror" 
+                                           value="{{ old('cawapres_tempat_lahir') }}" 
+                                           placeholder="Kota kelahiran">
+                                </div>
+                                @error('cawapres_tempat_lahir') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group-modern mb-0">
+                                <label for="cawapres_tanggal_lahir" class="form-label-modern">
+                                    <span>Tanggal Lahir</span>
+                                    <span class="optional-hint">(opsional)</span>
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-calendar-day input-icon-prefix"></i>
+                                    <input type="date" 
+                                           name="cawapres_tanggal_lahir" 
+                                           id="cawapres_tanggal_lahir" 
+                                           class="form-control-modern @error('cawapres_tanggal_lahir') is-invalid @enderror" 
+                                           value="{{ old('cawapres_tanggal_lahir') }}">
+                                </div>
+                                @error('cawapres_tanggal_lahir') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            </div>
                         </div>
                     </div>
-                    
-                    {{-- ===================================== --}}
-                    {{--     AWAL KOLOM KANAN (CAWAPRES)       --}}
-                    {{-- ===================================== --}}
-                    <div class="col-md-6">
-                        <h4>Data Calon Wakil Presiden</h4>
-                        <div class="mb-3">
-                            <label for="cawapres_nama" class="form-label">Nama Lengkap</label>
-                            <input type="text" name="cawapres_nama" id="cawapres_nama" class="form-control @error('cawapres_nama') is-invalid @enderror" value="{{ old('cawapres_nama') }}">
-                            @error('cawapres_nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="cawapres_foto" class="form-label">Foto</label>
-                            <input type="file" name="cawapres_foto" id="cawapres_foto" class="form-control @error('cawapres_foto') is-invalid @enderror">
-                            @error('cawapres_foto') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="cawapres_tempat_lahir" class="form-label">Tempat Lahir</label>
-                            <input type="text" name="cawapres_tempat_lahir" id="cawapres_tempat_lahir" class="form-control @error('cawapres_tempat_lahir') is-invalid @enderror" value="{{ old('cawapres_tempat_lahir') }}">
-                            @error('cawapres_tempat_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="cawapres_tanggal_lahir" class="form-label">Tanggal Lahir</label>
-                            <input type="date" name="cawapres_tanggal_lahir" id="cawapres_tanggal_lahir" class="form-control @error('cawapres_tanggal_lahir') is-invalid @enderror" value="{{ old('cawapres_tanggal_lahir') }}">
-                            @error('cawapres_tanggal_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="cawapres_jenis_kelamin" class="form-label">Jenis Kelamin</label>
-                            <select name="cawapres_jenis_kelamin" id="cawapres_jenis_kelamin" class="form-control @error('cawapres_jenis_kelamin') is-invalid @enderror">
+
+                    {{-- Jenis Kelamin --}}
+                    <div class="form-group-modern">
+                        <label for="cawapres_jenis_kelamin" class="form-label-modern">
+                            <span>Jenis Kelamin</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-venus-mars input-icon-prefix"></i>
+                            <select name="cawapres_jenis_kelamin" id="cawapres_jenis_kelamin" class="form-select-modern @error('cawapres_jenis_kelamin') is-invalid @enderror">
                                 <option value="">Pilih Jenis Kelamin</option>
                                 <option value="Laki-laki" {{ old('cawapres_jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
                                 <option value="Perempuan" {{ old('cawapres_jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
                             </select>
-                            @error('cawapres_jenis_kelamin') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="mb-3">
-                            <label for="cawapres_riwayat_pendidikan" class="form-label">Riwayat Pendidikan</label>
-                            <textarea name="cawapres_riwayat_pendidikan" id="cawapres_riwayat_pendidikan" class="form-control">{{ old('cawapres_riwayat_pendidikan') }}</textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="cawapres_riwayat_pekerjaan" class="form-label">Riwayat Pekerjaan</label>
-                            <textarea name="cawapres_riwayat_pekerjaan" id="cawapres_riwayat_pekerjaan" class="form-control">{{ old('cawapres_riwayat_pekerjaan') }}</textarea>
-                        </div>
+                        @error('cawapres_jenis_kelamin') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    {{-- Riwayat Pendidikan --}}
+                    <div class="form-group-modern">
+                        <label for="cawapres_riwayat_pendidikan" class="form-label-modern">
+                            <span>Riwayat Pendidikan</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <textarea name="cawapres_riwayat_pendidikan" 
+                                  id="cawapres_riwayat_pendidikan" 
+                                  class="form-control-modern" 
+                                  rows="3" 
+                                  placeholder="Jenjang pendidikan dan almamater...">{{ old('cawapres_riwayat_pendidikan') }}</textarea>
+                    </div>
+
+                    {{-- Riwayat Pekerjaan --}}
+                    <div class="form-group-modern mb-0">
+                        <label for="cawapres_riwayat_pekerjaan" class="form-label-modern">
+                            <span>Riwayat Pekerjaan / Karir</span>
+                            <span class="optional-hint">(opsional)</span>
+                        </label>
+                        <textarea name="cawapres_riwayat_pekerjaan" 
+                                  id="cawapres_riwayat_pekerjaan" 
+                                  class="form-control-modern" 
+                                  rows="3" 
+                                  placeholder="Jabatan atau rekam jejak karir sebelumnya...">{{ old('cawapres_riwayat_pekerjaan') }}</textarea>
                     </div>
                 </div>
-
-                <hr>
-
-                {{-- PERUBAHAN: Visi, Misi, dan Total Suara digabung di sini --}}
-                <div class="row">
-                    <div class="col-md-8">
-                        <h4>Visi & Misi</h4>
-                        <div class="mb-3">
-                            <label for="visi" class="form-label">Visi</label>
-                            <textarea name="visi" id="visi" class="form-control @error('visi') is-invalid @enderror" rows="4">{{ old('visi') }}</textarea>
-                            @error('visi') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                        <div class="mb-3">
-                            <label for="misi" class="form-label">Misi</label>
-                            <textarea name="misi" id="misi" class="form-control @error('misi') is-invalid @enderror" rows="8">{{ old('misi') }}</textarea>
-                            @error('misi') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <h4>Jumlah Suara</h4>
-                        <div class="mb-3">
-                            <label for="total_suara" class="form-label">Total Suara Paslon</label>
-                            {{-- PERUBAHAN: Input tunggal untuk total_suara --}}
-                            <input type="text" name="total_suara" id="total_suara" class="form-control number-format @error('total_suara') is-invalid @enderror" value="{{ old('total_suara', 0) }}">
-                            @error('total_suara') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-3 d-flex justify-content-end">
-                    <a href="{{ route('admin.pemilu.pilpres.index') }}" class="btn btn-secondary me-2">Batal</a>
-                    <button type="submit" class="btn btn-success">Simpan Data</button>
-                </div>
-            </form>
+            </div>
         </div>
-    </div>
+
+        {{-- SECTION 3: VISI, MISI & TOTAL PEROLEHAN SUARA --}}
+        <div class="modern-section-card">
+            <div class="modern-section-header">
+                <div class="section-header-left">
+                    <div class="section-icon-badge purple">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <h2 class="section-title">3. Visi, Misi &amp; Perolehan Suara</h2>
+                        <p class="section-subtitle">Uraian visi misi pasangan calon dan rekapitulasi jumlah total perolehan suara.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modern-section-body">
+                <div class="row g-4">
+                    {{-- Kolom Visi & Misi --}}
+                    <div class="col-lg-8">
+                        <div class="form-group-modern mb-3">
+                            <label for="visi" class="form-label-modern">
+                                <span>Visi Pasangan Calon</span>
+                                <span class="optional-hint">(opsional)</span>
+                            </label>
+                            <textarea name="visi" 
+                                      id="visi" 
+                                      class="form-control-modern @error('visi') is-invalid @enderror" 
+                                      rows="3" 
+                                      placeholder="Tuliskan rumusan visi pasangan calon presiden...">{{ old('visi') }}</textarea>
+                            @error('visi') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="form-group-modern mb-0">
+                            <label for="misi" class="form-label-modern">
+                                <span>Misi &amp; Program Aksi</span>
+                                <span class="optional-hint">(opsional)</span>
+                            </label>
+                            <textarea name="misi" 
+                                      id="misi" 
+                                      class="form-control-modern @error('misi') is-invalid @enderror" 
+                                      rows="6" 
+                                      placeholder="Uraikan butir-butir misi dan program prioritas...">{{ old('misi') }}</textarea>
+                            @error('misi') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+
+                    {{-- Kolom Suara --}}
+                    <div class="col-lg-4">
+                        <div class="p-3 bg-light rounded-4 border h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <i class="fas fa-check-to-slot text-primary fs-5"></i>
+                                    <h4 class="h6 fw-bold mb-0 text-dark">Total Perolehan Suara</h4>
+                                </div>
+                                <p class="text-muted small mb-3">Masukkan total suara sah yang diraih paslon. Nilai akan diformat ribuan secara otomatis.</p>
+                                
+                                <div class="form-group-modern mb-0">
+                                    <label for="total_suara" class="form-label-modern">
+                                        <span>Jumlah Suara Sah</span>
+                                    </label>
+                                    <div class="input-icon-wrapper">
+                                        <i class="fas fa-calculator input-icon-prefix"></i>
+                                        <input type="text" 
+                                               name="total_suara" 
+                                               id="total_suara" 
+                                               class="form-control-modern number-format fs-5 fw-bold text-dark @error('total_suara') is-invalid @enderror" 
+                                               value="{{ old('total_suara', 0) }}" 
+                                               placeholder="0">
+                                    </div>
+                                    @error('total_suara') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top text-muted small">
+                                <i class="fas fa-shield-halved text-success me-1"></i> Data hasil suara dapat diperbarui berkala saat proses rekapitulasi.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ELEVATED ACTION BAR --}}
+        <div class="form-actions-card">
+            <div class="form-actions-info">
+                <i class="fas fa-circle-info"></i>
+                <span>Pastikan nomor urut, tahun pemilu, dan nama Capres sudah terisi sebelum menyimpan.</span>
+            </div>
+            <div class="form-actions-buttons">
+                <a href="{{ route('admin.pemilu.pilpres.index') }}" class="btn-form-reset">
+                    <i class="fas fa-times"></i> Batal
+                </a>
+                <button type="submit" class="btn-form-submit">
+                    <i class="fas fa-save"></i> Simpan Data Paslon
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 @endsection
 
-{{-- PERUBAHAN: Tambahkan push script untuk number-format jika belum ada --}}
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard-crud.css') }}?v=4.2">
+@endpush
+
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Fungsi untuk memformat angka dengan titik sebagai pemisah ribuan
+        // Number format handler
         function formatNumber(input) {
             let value = input.value.replace(/[^0-9]/g, '');
             if (value) {
@@ -178,14 +540,47 @@
             }
         }
         
-        // Terapkan pada semua input dengan class 'number-format'
         document.querySelectorAll('.number-format').forEach(input => {
             input.addEventListener('keyup', function() {
                 formatNumber(this);
             });
-            // Format juga saat halaman pertama kali dimuat
             formatNumber(input);
         });
+
+        // Live image previews
+        function setupLivePreview(inputId, previewBoxId, textId, defaultIcon) {
+            const input = document.getElementById(inputId);
+            const box = document.getElementById(previewBoxId);
+            const txt = document.getElementById(textId);
+
+            if (input && box) {
+                input.addEventListener('change', function() {
+                    if (this.files && this.files[0]) {
+                        const file = this.files[0];
+                        const reader = new FileReader();
+
+                        reader.onload = function(e) {
+                            box.innerHTML = `<img src="${e.target.result}" alt="Preview" style="width:100%; height:100%; object-fit:cover;">`;
+                            if (txt) {
+                                txt.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                                txt.classList.add('text-success', 'fw-semibold');
+                            }
+                        };
+
+                        reader.readAsDataURL(file);
+                    } else {
+                        box.innerHTML = `<i class="${defaultIcon}"></i>`;
+                        if (txt) {
+                            txt.textContent = 'Format JPG/PNG/WEBP resmi portrait.';
+                            txt.classList.remove('text-success', 'fw-semibold');
+                        }
+                    }
+                });
+            }
+        }
+
+        setupLivePreview('capres_foto', 'capres-preview-box', 'capres-file-text', 'fas fa-user-tie');
+        setupLivePreview('cawapres_foto', 'cawapres-preview-box', 'cawapres-file-text', 'fas fa-user-tie');
     });
 </script>
 @endpush

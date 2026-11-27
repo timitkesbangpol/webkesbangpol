@@ -65,27 +65,38 @@ class OrmasController extends Controller
             );
 
             $imported = $result['imported_count'];
+            $updated = $result['updated_count'] ?? 0;
             $skippedNames = $result['skipped_names'];
             $skippedCount = count($skippedNames);
 
-            if ($imported > 0 && $skippedCount === 0) {
-                return redirect()->route('ormass.index')
-                    ->with('success', "File Excel berhasil diimport! Total {$imported} data organisasi baru berhasil ditambahkan.");
-            } elseif ($imported > 0 && $skippedCount > 0) {
+            $messages = [];
+            if ($imported > 0) {
+                $messages[] = "{$imported} data organisasi baru berhasil ditambahkan";
+            }
+            if ($updated > 0) {
+                $messages[] = "{$updated} data organisasi berhasil diperbarui";
+            }
+
+            if (!empty($messages)) {
+                $successMsg = 'File Excel berhasil diproses! ' . implode(' dan ', $messages) . '.';
+                $redirect = redirect()->route('ormass.index')->with('success', $successMsg);
+
+                if ($skippedCount > 0) {
+                    $skippedText = implode(', ', array_slice($skippedNames, 0, 8));
+                    if ($skippedCount > 8) {
+                        $skippedText .= ' (dan ' . ($skippedCount - 8) . ' lainnya)';
+                    }
+                    $redirect->with('warning', "Catatan: Terdapat {$skippedCount} baris yang dilewati karena format tidak valid: {$skippedText}");
+                }
+
+                return $redirect;
+            } elseif ($skippedCount > 0) {
                 $skippedText = implode(', ', array_slice($skippedNames, 0, 8));
                 if ($skippedCount > 8) {
                     $skippedText .= ' (dan ' . ($skippedCount - 8) . ' lainnya)';
                 }
                 return redirect()->route('ormass.index')
-                    ->with('success', "Berhasil mengimpor {$imported} data organisasi baru.")
-                    ->with('warning', "Peringatan: Terdapat {$skippedCount} organisasi yang dilewati karena sudah ada di database: {$skippedText}");
-            } elseif ($imported === 0 && $skippedCount > 0) {
-                $skippedText = implode(', ', array_slice($skippedNames, 0, 8));
-                if ($skippedCount > 8) {
-                    $skippedText .= ' (dan ' . ($skippedCount - 8) . ' lainnya)';
-                }
-                return redirect()->route('ormass.index')
-                    ->with('warning', "Tidak ada data baru yang diimpor. Semua ({$skippedCount}) organisasi dalam file Excel sudah terdaftar di database: {$skippedText}");
+                    ->with('warning', "Tidak ada data yang diproses. Terdapat {$skippedCount} baris yang tidak valid: {$skippedText}");
             } else {
                 return redirect()->route('ormass.index')
                     ->with('warning', 'File Excel telah dibaca, namun tidak ditemukan baris data organisasi yang valid.');

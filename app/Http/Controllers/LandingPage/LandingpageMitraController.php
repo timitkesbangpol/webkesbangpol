@@ -40,6 +40,22 @@ class LandingpageMitraController extends Controller
      */
     public function detailMitra(string $kategori): View
     {
+        // Khusus kategori Forum (FPK, FKDM, FKUB)
+        if (strtolower($kategori) === 'forum') {
+            $mitras = Mitra::whereIn(DB::raw("TRIM(UPPER(kategori_mitra))"), ['FPK', 'FKDM', 'FKUB'])
+                ->get()
+                ->sortBy(function ($item) {
+                    $order = ['FPK' => 1, 'FKDM' => 2, 'FKUB' => 3];
+                    return $order[trim(strtoupper($item->kategori_mitra))] ?? 99;
+                });
+
+            return view('landingpage.mitra.kategori', [
+                'mitras' => $mitras,
+                'namaKategori' => 'Forum',
+                'deskripsiKategori' => 'Forum Pembauran Kebangsaan (FPK), Forum Kewaspadaan Dini Masyarakat (FKDM), dan Forum Kerukunan Umat Beragama (FKUB)'
+            ]);
+        }
+
         // Menerjemahkan slug dari URL ke nilai yang benar di database
         $dbKategori = match (strtolower($kategori)) {
             'partai-politik' => 'PARPOL', // Jika URL-nya 'partai-politik', cari 'PARPOL' di DB

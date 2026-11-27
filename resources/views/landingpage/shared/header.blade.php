@@ -53,21 +53,14 @@
                     <a class="nav-link" href="#" onclick="toggleDropdown(event, this)">
                         Profil <i class="fas fa-chevron-down ms-1 chevron-icon"></i>
                     </a>
-                    <div class="mega-menu"><div class="row">
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Tentang Kami</div>
-                            <a href="{{ route('tampilvisimisi') }}">Visi Misi</a>
-                            <a href="{{ route('tampiltugasfungsi') }}">Tugas dan Fungsi</a>
-                            <a href="{{ route('tampilstruktur') }}">Struktur Organisasi</a>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Lembaga</div>
-                            <a href="{{ route('tampildasarhukum') }}">Landasan Hukum</a>
-                            <a href="{{ route('tampilprogram') }}">Program & Kegiatan</a>
-                            <a href="{{ route('tampilsejarah') }}">Sejarah</a>
-                        </div>
-                        <div class="col-md-4"><div class="mega-menu-empty">Informasi kelembagaan Bakesbangpol Kota Bandung yang mencakup visi misi hingga sejarah.</div></div>
-                    </div></div>
+                    <ul class="dropdown-menu-vertical">
+                        <li><a href="{{ route('tampilvisimisi') }}">Visi Misi</a></li>
+                        <li><a href="{{ route('tampiltugasfungsi') }}">Tugas dan Fungsi</a></li>
+                        <li><a href="{{ route('tampilstruktur') }}">Struktur Organisasi</a></li>
+                        <li><a href="{{ route('tampildasarhukum') }}">Landasan Hukum</a></li>
+                        <li><a href="{{ route('tampilprogram') }}">Program & Kegiatan</a></li>
+                        <li><a href="{{ route('tampilsejarah') }}">Sejarah</a></li>
+                    </ul>
                 </li>
 
                 <li class="nav-item"><a class="nav-link" href="{{ route('semua-artikel')}}">Artikel</a></li>
@@ -76,44 +69,25 @@
                     <a class="nav-link" href="#" onclick="toggleDropdown(event, this)">
                         SAKIP <i class="fas fa-chevron-down ms-1 chevron-icon"></i>
                     </a>
-                    <div class="mega-menu"><div class="row">
-                        <div class="col-md-3">
-                            <div class="mega-menu-title">Perencanaan</div>
-                            <a href="{{ route('tampiliku') }}">IKU</a>
-                            <a href="{{ route('tampilrenja') }}">RENJA</a>
-                            <a href="{{ route('tampilrenstra') }}">RENSTRA</a>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mega-menu-title">Evaluasi</div>
-                            <a href="{{ route('tampilukurkerja') }}">Pengukuran Kerja</a>
-                            <a href="{{ route('tampillakip') }}">Laporan AKIP</a>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mega-menu-title">Dokumen Kajian</div>
-                            <a href="{{ route('tampillaporankajian') }}">Laporan Kajian</a>
-                        </div>
-                        <div class="col-md-3"><div class="mega-menu-empty">Dokumen akuntabilitas kinerja disusun sebagai transparansi publik.</div></div>
-                    </div></div>
+                    <ul class="dropdown-menu-vertical">
+                        <li><a href="{{ route('tampiliku') }}">IKU</a></li>
+                        <li><a href="{{ route('tampilrenja') }}">RENJA</a></li>
+                        <li><a href="{{ route('tampilrenstra') }}">RENSTRA</a></li>
+                        <li><a href="{{ route('tampilukurkerja') }}">Pengukuran Kerja</a></li>
+                        <li><a href="{{ route('tampillakip') }}">Laporan AKIP</a></li>
+                        <li><a href="{{ route('tampillaporankajian') }}">Laporan Kajian</a></li>
+                    </ul>
                 </li>
 
                 <li class="nav-item dropdown">
                     <a class="nav-link" href="#" onclick="toggleDropdown(event, this)">
                         Mitra <i class="fas fa-chevron-down ms-1 chevron-icon"></i>
                     </a>
-                    <div class="mega-menu"><div class="row">
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Pemerintahan</div>
-                            <a href="{{ route('tampilmitra') }}">Semua Mitra</a>
-                            <a href="{{ route('mitra.detail', ['kategori' => 'forkopimda']) }}">FORKOPIMDA</a>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Lembaga</div>
-                            <a href="{{ route('mitra.detail', ['kategori' => 'bnn']) }}">BNN</a>
-                            <a href="{{ route('mitra.detail', ['kategori' => 'partai-politik']) }}">Partai Politik</a>
-                            <a href="{{ route('mitra.detail', ['kategori' => 'fkdm']) }}">FKDM</a>
-                        </div>
-                        <div class="col-md-4"><div class="mega-menu-empty">Mitra strategis dalam menjaga kondusivitas kota.</div></div>
-                    </div></div>
+                    <ul class="dropdown-menu-vertical">
+                        <li><a href="{{ route('tampilmitra') }}">Semua Mitra</a></li>
+                        <li><a href="{{ route('mitra.detail', ['kategori' => 'forkopimda']) }}">FORKOPIMDA</a></li>
+                        <li><a href="{{ route('mitra.detail', ['kategori' => 'forum']) }}">Forum</a></li>
+                    </ul>
                 </li>
 
                 <li class="nav-item"><a class="nav-link" href="https://layanan.bandung.go.id" target="_blank">Pelayanan</a></li>
@@ -122,25 +96,13 @@
                     <a class="nav-link" href="#" onclick="toggleDropdown(event, this)">
                         Informasi <i class="fas fa-chevron-down ms-1 chevron-icon"></i>
                     </a>
-                    <div class="mega-menu"><div class="row">
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Pemilu</div>
-                            <a href="{{ route('pemilu.index') }}">Pusat Info Pemilu</a>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Data Ormas</div>
-                            <a href="{{ route('tampil-data-ormas') }}">Direktori Data Ormas</a>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mega-menu-empty">Layanan informasi publik seputar kepemiluan dan organisasi kemasyarakatan Kota Bandung.</div>
-                        </div>
-                        {{-- Sembunyikan menu Potensi Konflik
-                        <div class="col-md-4">
-                            <div class="mega-menu-title">Statistik</div>
-                            <a href="{{ route('tampil-jumlah-potensi-konflik') }}">Potensi Konflik</a>
-                        </div>
-                        --}}
-                    </div></div>
+                    <ul class="dropdown-menu-vertical">
+                        <li><a href="{{ route('pemilu.index') }}">Pusat Info Pemilu</a></li>
+                        <li><a href="{{ route('pemilu.show', 'pilpres') }}">Pemilihan Presiden</a></li>
+                        <li><a href="{{ route('pemilu.show', 'walikota') }}">Pemilihan Wali Kota</a></li>
+                        <li><a href="{{ route('pemilu.show', 'legislatif') }}">Pemilihan Legislatif</a></li>
+                        <li><a href="{{ route('tampil-data-ormas') }}">Direktori Data Ormas</a></li>
+                    </ul>
                 </li>
             </ul>
         </div>

@@ -181,119 +181,118 @@ img.responsive-photo {
     color: #ffffff !important;
 }
 
-.nav-item.dropdown.is-active > .nav-link,
-.nav-item.dropdown:hover > .nav-link {
+/* DROPDOWN NAV-ITEM PILL STYLE (PERSIS GAMBAR PPID) */
+.nav-item.dropdown .nav-link {
+    border-radius: 20px;
+    padding: 6px 14px !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-item.dropdown:hover > .nav-link,
+.nav-item.dropdown.is-active > .nav-link {
+    background-color: rgba(255, 255, 255, 0.2) !important;
     color: #ffffff !important;
 }
 
-.nav-item.dropdown.is-active > .nav-link::after,
-.nav-item.dropdown:hover > .nav-link::after {
-    width: 75% !important;
+.nav-item.dropdown .nav-link::after {
+    display: none !important;
 }
 
-/* ==========================================================================
-   MEGA MENU - DESKTOP (dropdown vertikal)
-   ========================================================================== */
-@media (min-width: 992px) {
-
-    /* Acuan posisi panel */
-    .nav-item.dropdown {
-        position: relative;
+/* DESKTOP NAVBAR & VERTICAL DROPDOWN (MENURUN KE BAWAH) */
+@media all and (min-width: 992px) {
+    .navbar-toggler {
+        display: none !important;
     }
-
-    /* Panel dropdown */
-    .mega-menu {
-        display: block;
+    .navbar-collapse {
+        display: flex !important;
+        flex-basis: auto !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+    .navbar-nav {
+        flex-direction: row !important;
+        align-items: center;
+    }
+    .navbar-pill { position: relative !important; }
+    .navbar-pill .nav-item.dropdown { position: relative !important; }
+    
+    /* VERTICAL DROPDOWN MENU - MENURUN KE BAWAH (BACKGROUND PUTIH BERSIH) */
+    .dropdown-menu-vertical {
         position: absolute;
         top: calc(100% + 8px);
         left: 0;
-        right: auto;
-        width: 270px;
-        padding: 14px;
-        background: #ffffff;
+        min-width: 230px;
+        background: #ffffff; /* Warna putih seperti semula */
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
         border: 1px solid rgba(0, 0, 0, 0.08);
-        border-radius: 18px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-        z-index: 9998;
-        pointer-events: auto;
-
+        padding: 8px 0;
+        margin: 0;
+        list-style: none;
+        z-index: 9999;
         opacity: 0;
         visibility: hidden;
-        transform: translateY(4px);
-        transition: opacity 0.15s ease, transform 0.15s ease;
+        transform: translateY(6px);
+        transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
     }
 
-    /* Item terakhir (Informasi) rata kanan agar tidak keluar layar */
-    .nav-item.dropdown:last-child .mega-menu {
+    /* Penyesuaian agar menu Informasi di sisi kanan tidak terpotong */
+    .navbar-nav .nav-item.dropdown:last-child .dropdown-menu-vertical {
         left: auto;
         right: 0;
     }
 
-    /* Hover bridge: menjaga status hover saat kursor melewati celah */
-    .mega-menu::before {
+    /* Hover bridge agar perpindahan kursor ke dropdown lancar tanpa putus */
+    .dropdown-menu-vertical::before {
         content: '';
         position: absolute;
         top: -12px;
         left: 0;
         width: 100%;
-        height: 14px;
+        height: 15px;
         background: transparent;
     }
 
-    /* Kolom Bootstrap disusun ke bawah */
-    .mega-menu .row {
-        display: flex;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        gap: 14px;
-        margin: 0;
-    }
-
-    .mega-menu .row > [class*="col-"] {
-        flex: 0 0 auto;
-        width: 100%;
-        max-width: 100%;
-        padding: 0;
-    }
-
-    /* Teks deskripsi jadi catatan kecil di bawah */
-    .mega-menu .mega-menu-empty {
-        margin-top: 0;
-        padding-top: 10px;
-        border-top: 1px solid #eee;
-        font-size: 0.75rem;
-    }
-
-    /* Tampilkan saat hover / aktif */
-    .nav-item:hover .mega-menu,
-    .nav-item.is-active .mega-menu {
+    .nav-item.dropdown:hover .dropdown-menu-vertical,
+    .nav-item.dropdown.is-active .dropdown-menu-vertical { 
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    .dropdown-menu-vertical li {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .dropdown-menu-vertical a {
+        display: block;
+        padding: 9px 18px;
+        color: #444444;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        line-height: 1.4;
+        transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+        white-space: nowrap;
+    }
+
+    .dropdown-menu-vertical a:hover { 
+        background: #fdf2f2;
+        color: #b01015;
+        padding-left: 22px;
     }
 }
-/* MEGA MENU DETAIL STYLING */
-.mega-menu .row { margin-left: 0; margin-right: 0; }
-
-.mega-menu-title {
-    color: #b01015; font-weight: 700; font-size: 0.85rem;
-    text-transform: uppercase; margin-bottom: 15px;
-    border-bottom: 2px solid #f5f5f5; padding-bottom: 10px;
-}
-
-.mega-menu a {
-    display: block; padding: 8px 15px; color: #555;
-    text-decoration: none; border-radius: 8px;
-    font-size: 0.9rem; transition: all 0.2s ease;
-}
-
-.mega-menu a:hover { 
-    background: #fdf2f2; 
-    color: #b01015; 
-    padding-left: 20px; 
-}
-
-.mega-menu-empty { font-size: 0.8rem; color: #999; font-style: italic; margin-top: 10px; }
 
 /* OFFCANVAS MOBILE NAVIGATION */
 .mobile-menu-header { display: none; }
@@ -392,39 +391,39 @@ img.responsive-photo {
         background-color: rgba(176, 16, 21, 0.98);
     }
 
-    .mega-menu {
-        position: static !important;
-        box-shadow: none !important;
-        padding: 15px !important;
-        background: rgba(255,255,255,0.08) !important;
-        border-radius: 10px !important;
-        margin-top: 10px;
-        min-height: auto !important;
+    .dropdown-menu-vertical {
+        list-style: none;
+        padding: 6px 0 6px 14px !important;
+        margin: 6px 0 0 0 !important;
+        background: rgba(0, 0, 0, 0.18) !important;
+        border-radius: 8px !important;
+        border-left: 2px solid rgba(255, 255, 255, 0.35);
         display: none;
     }
 
-    .nav-item.is-active .mega-menu {
+    .nav-item.is-active .dropdown-menu-vertical {
         display: block !important;
     }
 
-    .mega-menu-title {
-        color: #fff !important;
-        border-bottom: 1px solid rgba(255,255,255,0.15) !important;
-        margin-top: 10px;
+    .dropdown-menu-vertical li {
+        list-style: none;
+        margin: 0;
     }
 
-    .mega-menu a {
-        color: rgba(255,255,255,0.85) !important;
+    .dropdown-menu-vertical a {
+        display: block;
+        padding: 7px 12px;
+        color: rgba(255, 255, 255, 0.9) !important;
+        text-decoration: none;
+        font-size: 0.88rem;
+        transition: all 0.2s ease;
     }
 
-    .mega-menu a:hover {
-        background: rgba(255,255,255,0.15) !important;
-        color: #fff !important;
-        padding-left: 15px;
-    }
-
-    .mega-menu-empty {
-        color: rgba(255,255,255,0.5) !important;
+    .dropdown-menu-vertical a:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding-left: 16px;
     }
 }
 

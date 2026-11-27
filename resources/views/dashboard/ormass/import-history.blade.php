@@ -53,7 +53,8 @@
                                     <tr>
                                         <th class="px-4 py-3" style="width:50px">#</th>
                                         <th class="py-3"><i class="fas fa-file-excel me-1"></i> Nama File</th>
-                                        <th class="py-3 text-center"><i class="fas fa-check me-1"></i> Berhasil Diimport</th>
+                                        <th class="py-3 text-center"><i class="fas fa-plus-circle me-1"></i> Data Baru</th>
+                                        <th class="py-3 text-center"><i class="fas fa-sync-alt me-1"></i> Diperbarui</th>
                                         <th class="py-3 text-center"><i class="fas fa-forward me-1"></i> Dilewati</th>
                                         <th class="py-3"><i class="fas fa-user me-1"></i> Diimport Oleh</th>
                                         <th class="py-3"><i class="fas fa-calendar me-1"></i> Waktu Import</th>
@@ -77,7 +78,12 @@
                                         </td>
                                         <td class="text-center">
                                             <span class="badge rounded-pill px-3 py-2" style="background:#e8f5e9;color:#2e7d32;font-size:0.85rem;">
-                                                <i class="fas fa-check-circle me-1"></i>{{ $batch->ormass_count }} data
+                                                <i class="fas fa-plus-circle me-1"></i>{{ $batch->ormass_count }} data
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge rounded-pill px-3 py-2" style="background:#e3f2fd;color:#1565c0;font-size:0.85rem;">
+                                                <i class="fas fa-sync-alt me-1"></i>{{ $batch->updated_count ?? 0 }} data
                                             </span>
                                         </td>
                                         <td class="text-center">

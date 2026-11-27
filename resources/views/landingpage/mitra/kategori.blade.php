@@ -9,7 +9,7 @@
             <div class="container">
                 <div class="hero-text">
                     <h1 class="hero-title">{{ strtoupper(str_replace('-', ' ', $namaKategori)) }}</h1>
-                    <p class="hero-subtitle">Daftar Semua Mitra Dalam Kategori Ini</p>
+                    <p class="hero-subtitle">{{ $deskripsiKategori ?? 'Daftar Semua Mitra Dalam Kategori Ini' }}</p>
                 </div>
             </div>
         </div>
@@ -38,7 +38,7 @@
                                         @endif
                                     </div>
                                     <div class="card-badge">
-                                        <i class="fas fa-star"></i>
+                                        <span class="badge" style="background: rgba(184, 20, 26, 0.88); color: #fff; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; font-weight: 600;">{{ $mitra->kategori_mitra }}</span>
                                     </div>
                                 </div>
                                 <div class="card-body">

@@ -14,18 +14,24 @@ class OrmasExcelImporter
 {
     /**
      * Import all sheets from an Excel file into Ormas database.
-     * Creates an ImportBatch record so data can be rolled back later.
+     * Supports automatic Upsert:
+     * - New organizations are inserted.
+     * - Existing organizations are updated with latest Excel values.
+     * Creates an ImportBatch record so created data can be tracked/rolled back later.
      */
     public function import(string $filePath, string $filename = '', string $importedBy = ''): array
     {
         $spreadsheet = IOFactory::load($filePath);
         $totalImported = 0;
+        $totalUpdated = 0;
+        $allUpdatedNames = [];
         $allSkippedNames = [];
 
         // Create import batch record BEFORE processing
         $batch = ImportBatch::create([
             'filename'       => $filename ?: basename($filePath),
             'imported_count' => 0,
+            'updated_count'  => 0,
             'skipped_count'  => 0,
             'imported_by'    => $importedBy,
         ]);
@@ -40,16 +46,29 @@ class OrmasExcelImporter
 
             $sheetResult = $this->processSheetRows($rows, $sheetName, $batch->id);
             $totalImported += $sheetResult['imported'];
+            $totalUpdated += $sheetResult['updated'];
+            $allUpdatedNames = array_merge($allUpdatedNames, $sheetResult['updated_names']);
             $allSkippedNames = array_merge($allSkippedNames, $sheetResult['skipped']);
+        }
+
+        // Deduplicate updated names
+        $uniqueUpdated = [];
+        $lowerSeenUpdated = [];
+        foreach ($allUpdatedNames as $name) {
+            $lower = strtolower(trim($name));
+            if (!isset($lowerSeenUpdated[$lower])) {
+                $lowerSeenUpdated[$lower] = true;
+                $uniqueUpdated[] = trim($name);
+            }
         }
 
         // Deduplicate skipped names while preserving case
         $uniqueSkipped = [];
-        $lowerSeen = [];
+        $lowerSeenSkipped = [];
         foreach ($allSkippedNames as $name) {
             $lower = strtolower(trim($name));
-            if (!isset($lowerSeen[$lower])) {
-                $lowerSeen[$lower] = true;
+            if (!isset($lowerSeenSkipped[$lower])) {
+                $lowerSeenSkipped[$lower] = true;
                 $uniqueSkipped[] = trim($name);
             }
         }
@@ -57,11 +76,12 @@ class OrmasExcelImporter
         // Update batch with final counts
         $batch->update([
             'imported_count' => $totalImported,
+            'updated_count'  => $totalUpdated,
             'skipped_count'  => count($uniqueSkipped),
         ]);
 
-        // If nothing was imported, delete the empty batch record
-        if ($totalImported === 0) {
+        // If nothing was imported and nothing was updated, delete the empty batch record
+        if ($totalImported === 0 && $totalUpdated === 0) {
             $batch->delete();
             $batchId = null;
         } else {
@@ -70,7 +90,9 @@ class OrmasExcelImporter
 
         return [
             'imported_count' => $totalImported,
+            'updated_count'  => $totalUpdated,
             'skipped_count'  => count($uniqueSkipped),
+            'updated_names'  => $uniqueUpdated,
             'skipped_names'  => $uniqueSkipped,
             'batch_id'       => $batchId,
         ];
@@ -81,16 +103,17 @@ class OrmasExcelImporter
         // 1. Find Header Row & Map Columns
         $headerIndex = null;
         $colMap = [
-            'nama' => null,
-            'alamat' => null,
-            'pengurus' => null,
-            'akta' => null,
-            'ahu' => null,
-            'bidang' => null,
-            'telepon' => null,
-            'npwp' => null,
+            'nama'          => null,
+            'alamat'        => null,
+            'alamat_baru'   => null,
+            'pengurus'      => null,
+            'pengurus_baru' => null,
             'pengurus_lama' => null,
-            'alamat_baru' => null,
+            'akta'          => null,
+            'ahu'           => null,
+            'bidang'        => null,
+            'telepon'       => null,
+            'npwp'          => null,
         ];
 
         foreach ($rows as $rIdx => $row) {
@@ -103,10 +126,14 @@ class OrmasExcelImporter
 
                     if (preg_match('/NAMA\s*(ORGANISASI|ORMAS)/i', $val) || preg_match('/^NAMA\s+ORGANISASI$/i', $val)) {
                         $colMap['nama'] = $cIdx;
-                    } elseif (preg_match('/ALAMAT\s*BARU/i', $val)) {
+                    } elseif (preg_match('/ALAMAT\s*(BARU|TERKINI|SEKARANG)/i', $val)) {
                         $colMap['alamat_baru'] = $cIdx;
+                    } elseif (preg_match('/ALAMAT\s*LAMA/i', $val)) {
+                        if ($colMap['alamat'] === null) $colMap['alamat'] = $cIdx;
                     } elseif (preg_match('/^ALAMAT$/i', $val) || preg_match('/ALAMAT\s*SEKRETARIAT/i', $val)) {
                         if ($colMap['alamat'] === null) $colMap['alamat'] = $cIdx;
+                    } elseif (preg_match('/PENGURUS\s*(BARU|TERKINI|SEKARANG)/i', $val)) {
+                        $colMap['pengurus_baru'] = $cIdx;
                     } elseif (preg_match('/PENGURUS\s*LAMA/i', $val)) {
                         $colMap['pengurus_lama'] = $cIdx;
                     } elseif (preg_match('/PENGURUS/i', $val) || preg_match('/NAMA\s*PENGURUS/i', $val)) {
@@ -151,6 +178,8 @@ class OrmasExcelImporter
 
         $startIndex = ($headerIndex !== null) ? $headerIndex + 1 : 0;
         $countImported = 0;
+        $countUpdated = 0;
+        $updatedNames = [];
         $skippedNames = [];
         $currentOrmas = null;
 
@@ -169,10 +198,24 @@ class OrmasExcelImporter
             $col0 = trim((string)($row[0] ?? ''));
             $col1 = trim((string)($row[1] ?? ''));
             $colNama = trim((string)($row[$colMap['nama']] ?? ''));
-            $colAlamat = trim((string)($row[$colMap['alamat']] ?? ''));
-            if (empty($colAlamat) && isset($colMap['alamat_baru']) && $colMap['alamat_baru'] !== null) {
-                $colAlamat = trim((string)($row[$colMap['alamat_baru']] ?? ''));
-            }
+
+            // Prioritize ALAMAT BARU if present and non-empty, otherwise use ALAMAT
+            $colAlamatBaru = (isset($colMap['alamat_baru']) && $colMap['alamat_baru'] !== null)
+                ? trim((string)($row[$colMap['alamat_baru']] ?? ''))
+                : '';
+            $colAlamatReg = (isset($colMap['alamat']) && $colMap['alamat'] !== null)
+                ? trim((string)($row[$colMap['alamat']] ?? ''))
+                : '';
+            $colAlamat = !empty($colAlamatBaru) ? $colAlamatBaru : $colAlamatReg;
+
+            // Prioritize PENGURUS BARU if present and non-empty, otherwise use PENGURUS
+            $colPengurusBaru = (isset($colMap['pengurus_baru']) && $colMap['pengurus_baru'] !== null)
+                ? trim((string)($row[$colMap['pengurus_baru']] ?? ''))
+                : '';
+            $colPengurusReg = (isset($colMap['pengurus']) && $colMap['pengurus'] !== null)
+                ? trim((string)($row[$colMap['pengurus']] ?? ''))
+                : '';
+            $colPengurus = !empty($colPengurusBaru) ? $colPengurusBaru : $colPengurusReg;
 
             // Skip repeat header/title rows
             $rowContent = strtoupper(implode(' ', array_map('strval', $nonEmptyCells)));
@@ -196,9 +239,12 @@ class OrmasExcelImporter
 
             if ($isNumericCol0 || !empty($colNama)) {
                 if ($currentOrmas) {
-                    $saved = $this->saveOrmasRecord($currentOrmas, $sumberData, $batchId);
-                    if ($saved) {
+                    $status = $this->saveOrmasRecord($currentOrmas, $sumberData, $batchId);
+                    if ($status === 'created') {
                         $countImported++;
+                    } elseif ($status === 'updated') {
+                        $countUpdated++;
+                        $updatedNames[] = $currentOrmas['nama_organisasi'];
                     } else {
                         $skippedNames[] = $currentOrmas['nama_organisasi'];
                     }
@@ -209,7 +255,6 @@ class OrmasExcelImporter
                     continue;
                 }
 
-                $colPengurus = trim((string)($row[$colMap['pengurus']] ?? ''));
                 $colAkta = trim((string)($row[$colMap['akta']] ?? ''));
                 $colAhu = trim((string)($row[$colMap['ahu']] ?? ''));
                 $colBidang = trim((string)($row[$colMap['bidang']] ?? ''));
@@ -235,7 +280,6 @@ class OrmasExcelImporter
                 }
             } else {
                 if ($currentOrmas) {
-                    $colPengurus = trim((string)($row[$colMap['pengurus']] ?? ''));
                     $colTelepon = trim((string)($row[$colMap['telepon']] ?? ''));
 
                     if (!empty($colPengurus)) {
@@ -249,53 +293,109 @@ class OrmasExcelImporter
         }
 
         if ($currentOrmas) {
-            $saved = $this->saveOrmasRecord($currentOrmas, $sumberData, $batchId);
-            if ($saved) {
+            $status = $this->saveOrmasRecord($currentOrmas, $sumberData, $batchId);
+            if ($status === 'created') {
                 $countImported++;
+            } elseif ($status === 'updated') {
+                $countUpdated++;
+                $updatedNames[] = $currentOrmas['nama_organisasi'];
             } else {
                 $skippedNames[] = $currentOrmas['nama_organisasi'];
             }
         }
 
         return [
-            'imported' => $countImported,
-            'skipped'  => $skippedNames,
+            'imported'      => $countImported,
+            'updated'       => $countUpdated,
+            'updated_names' => $updatedNames,
+            'skipped'       => $skippedNames,
         ];
     }
 
     /**
-     * Saves Ormas record ONLY if it does not exist in DB (by case-insensitive nama_organisasi).
-     * Tags the record with the given import batch ID.
-     * Returns true if created, false if skipped.
+     * Saves or Updates Ormas record.
+     * - If Ormas does not exist: creates a new record tagged with $batchId, returns 'created'.
+     * - If Ormas already exists: updates its data with latest Excel values, returns 'updated'.
+     * - If invalid/garbage: returns 'skipped'.
      */
-    protected function saveOrmasRecord(array $data, string $sumberData, int $batchId = 0): bool
+    protected function saveOrmasRecord(array $data, string $sumberData, int $batchId = 0): string
     {
-        $namaClean = trim($data['nama_organisasi']);
+        $namaClean = preg_replace('/\s+/', ' ', trim($data['nama_organisasi']));
         if (empty($namaClean)) {
-            return false;
+            return 'skipped';
         }
 
         // Reject garbage values: Excel errors, number-only, single characters
         if (preg_match('/^#(REF|N\/A|VALUE|DIV\/0|NAME|NULL|NUM)[\!\?]?$/i', $namaClean)) {
             Log::info("Skip import: nama_organisasi adalah Excel error '{$namaClean}'.");
-            return false;
+            return 'skipped';
         }
         if (preg_match('/^\d+\.?$/', $namaClean)) {
             Log::info("Skip import: nama_organisasi hanya angka '{$namaClean}'.");
-            return false;
+            return 'skipped';
         }
         if (mb_strlen($namaClean) < 2) {
             Log::info("Skip import: nama_organisasi terlalu pendek '{$namaClean}'.");
-            return false;
+            return 'skipped';
         }
 
-        // Check if Ormas already exists in DB by nama_organisasi
-        $exists = Ormas::whereRaw('LOWER(nama_organisasi) = ?', [strtolower($namaClean)])->exists();
-        if ($exists) {
-            Log::info("Skip import: Ormas '{$namaClean}' sudah ada di database.");
-            return false; // Skip existing record
+        // Check if Ormas already exists in DB by case-insensitive nama_organisasi
+        $existing = Ormas::whereRaw('LOWER(TRIM(nama_organisasi)) = ?', [strtolower($namaClean)])->first();
+
+        if ($existing) {
+            DB::transaction(function () use ($existing, $data, $sumberData) {
+                $updateData = [];
+                // Only update fields with actual values from Excel
+                if (!empty($data['alamat'])) {
+                    $updateData['alamat'] = $data['alamat'];
+                }
+                if (!empty($data['bidang'])) {
+                    $updateData['bidang'] = $data['bidang'];
+                }
+                if (!empty($sumberData) && $sumberData !== 'verif') {
+                    $updateData['sumber_data'] = $sumberData;
+                }
+                if (!empty($updateData)) {
+                    $existing->update($updateData);
+                }
+
+                // Update / create dokumen
+                if (!empty($data['akta']) || !empty($data['ahu_skt']) || !empty($data['npwp'])) {
+                    $dokumen = DokumenOrmas::firstOrNew(['ormas_id' => $existing->id]);
+                    if (!empty($data['akta'])) {
+                        $dokumen->akta_notaris = $data['akta'];
+                    }
+                    if (!empty($data['ahu_skt'])) {
+                        $dokumen->ahu_skt = $data['ahu_skt'];
+                    }
+                    if (!empty($data['npwp'])) {
+                        $dokumen->npwp = $data['npwp'];
+                    }
+                    $dokumen->save();
+                }
+
+                // Update / sync pengurus
+                $pengurusList = $this->parsePengurusLines($data['pengurus_lines'], $data['telepon_lines']);
+                if (!empty($pengurusList)) {
+                    foreach ($pengurusList as $p) {
+                        $pengurus = PengurusOrmas::firstOrNew([
+                            'ormas_id' => $existing->id,
+                            'jabatan'  => $p['jabatan']
+                        ]);
+                        $pengurus->nama = $p['nama'];
+                        if (!empty($p['no_telepon'])) {
+                            $pengurus->no_telepon = $p['no_telepon'];
+                        }
+                        $pengurus->save();
+                    }
+                }
+            });
+
+            Log::info("Update import: Ormas '{$namaClean}' (ID: {$existing->id}) berhasil diperbarui.");
+            return 'updated';
         }
 
+        // Insert new Ormas
         DB::transaction(function () use ($data, $sumberData, $namaClean, $batchId) {
             $ormas = Ormas::create([
                 'nama_organisasi'  => $namaClean,
@@ -329,7 +429,8 @@ class OrmasExcelImporter
             }
         });
 
-        return true;
+        Log::info("Create import: Ormas '{$namaClean}' berhasil ditambahkan.");
+        return 'created';
     }
 
     protected function parsePengurusLines(array $pengurusLines, array $teleponLines): array
@@ -374,10 +475,13 @@ class OrmasExcelImporter
 
             foreach ($lines as $idx => $line) {
                 if ($idx >= 3) break;
+                // Strip common list prefixes like "1. ", "1) ", "- ", "* "
+                $cleanName = trim(preg_replace('/^(?:\d+[\.\)]|\-|\*)\s*/', '', $line));
+                if (empty($cleanName)) continue;
                 $result[] = [
                     'jabatan'    => $jabatans[$idx],
-                    'nama'       => $line,
-                    'no_telepon' => $phones[$idx] ?? null,
+                    'nama'       => $cleanName,
+                    'no_telepon' => $phones[$idx] ?? ($phones[0] ?? null),
                 ];
             }
         }

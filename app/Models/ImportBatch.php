@@ -12,6 +12,7 @@ class ImportBatch extends Model
     protected $fillable = [
         'filename',
         'imported_count',
+        'updated_count',
         'skipped_count',
         'imported_by',
     ];

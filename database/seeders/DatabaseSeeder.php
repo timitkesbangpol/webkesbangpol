@@ -33,7 +33,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Hapus akun selain 2 akun resmi di atas
-        User::whereNotIn('email', ['timitkesbangpol@gmail.com', 'kesbangplsekre@gmail.com'])->delete();
+        // 3. Akun Admin Lokal
+        User::updateOrCreate(
+            ['email' => 'admin@gmail.com'],
+            [
+                'name' => 'Admin',
+                'password' => \Illuminate\Support\Facades\Hash::make('admin123'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Hapus akun selain akun resmi di atas
+        User::whereNotIn('email', ['timitkesbangpol@gmail.com', 'kesbangplsekre@gmail.com', 'admin@gmail.com'])->delete();
     }
 }
